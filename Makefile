@@ -70,12 +70,12 @@ $(NAME): $(OBJS)
 
 
 clean:
-	@make -C mlx_linux clean
+	@-make -C mlx_linux clean 2>/dev/null
 	@$(RM) $(OBJS)
 	@echo $(R)Removed [$(OBJS)]$(X)
 
 fclean:
-	@make -C mlx_linux clean
+	@-make -C mlx_linux clean 2>/dev/null
 	@$(RM) $(OBJS)
 	@$(RM) $(NAME)
 	@echo $(R)Removed [$(OBJS)]$(X)

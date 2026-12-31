@@ -13,8 +13,9 @@ and if it is wrong the program has to say so, not break.
 
 ```
 111111111
-1P0C0X0E1     P player · C item · X enemy
-111111111     E exit · 1 wall · 0 floor
+1P0C000E1     P player · C item · X enemy
+10000X001     E exit · 1 wall · 0 floor
+111111111
 ```
 
 ## Can this map be won?
@@ -54,7 +55,8 @@ make
 
 Move with the arrows or with `W` `A` `S` `D`. `Esc` closes the game.
 
-`maps/` has more of them, and you can write your own. `make test` checks that every kind of wrong map is refused with its reason.
+`maps/` has more of them, and you can write your own. Each square is 32 pixels, so `large.ber` and `very_large.ber` need a very big
+screen. `make test` checks that every kind of wrong map is refused with its reason.
 
 ## The code
 
@@ -73,5 +75,7 @@ mlx_linux/   MiniLibX, the graphics library of 42
 ---
 
 After handing it in I have gone over it with the help of AI (Claude Code). If you are at 42, read it to understand it, but write your own: that is what the project is for.
+
+MiniLibX, in `mlx_linux/`, belongs to 42 and has [its own licence](mlx_linux/LICENSE).
 
 [MIT](LICENSE) · Eneko Muñoz Bordona

@@ -35,32 +35,26 @@ Both are fixed, along with several memory leaks.
 
 ## Try it
 
-Move with the arrows or with `W` `A` `S` `D`. `Esc` closes the game.
+It compiles and opens in its own window on the three systems. Only once, install what it needs:
 
-### Windows and macOS, in the browser
+| System | What you need |
+|---|---|
+| Linux | `sudo apt install build-essential git libx11-dev libxext-dev` on Debian or Ubuntu |
+| Windows 10 or 11 | `wsl --install` in PowerShell and restart. Then open Ubuntu and do the same as on Linux |
+| macOS | `xcode-select --install`, and [XQuartz](https://www.xquartz.org), which adds the windows of X11. Log out and in again after installing it |
 
-The game opens a Linux window. With [Docker](https://docs.docker.com/get-started/get-docker/) there is no need to install anything
-else: it compiles the same code and shows that window in the browser.
-
-```bash
-git clone https://github.com/enekomb/so_long.git
-cd so_long
-docker compose up
-```
-
-Then open <http://localhost:8080>. To choose another map, change `maps/small.ber` in `compose.yaml`.
-
-### Linux, or Windows 11 with WSL
+And then:
 
 ```bash
-sudo apt install build-essential git libx11-dev libxext-dev libbsd-dev zlib1g-dev
 git clone https://github.com/enekomb/so_long.git
 cd so_long
 make
 ./so_long maps/small.ber
 ```
 
-You can write your own map and play it. `make test` checks that every kind of wrong map is refused with its reason.
+Move with the arrows or with `W` `A` `S` `D`. `Esc` closes the game.
+
+`maps/` has more of them, and you can write your own. `make test` checks that every kind of wrong map is refused with its reason.
 
 ## The code
 
@@ -73,7 +67,6 @@ libft/       Strings, memory and files: 42 does not allow the standard ones
 maps/        From tiny to very large
 textures/    Pictures of 32 × 32
 test/        Wrong maps that the program has to refuse
-docker/      Shows the window of the game in the browser
 mlx_linux/   MiniLibX, the graphics library of 42
 ```
 

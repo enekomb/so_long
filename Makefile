@@ -14,8 +14,13 @@ NAME		= so_long
 # The headers of MiniLibX are older than C23, which new compilers use when nothing is said.
 CC			= cc -std=gnu17
 CFLAGS		= -Wall -Wextra -Werror
-MLX			= mlx_linux/libmlx_Linux.a
-LIBRARIES	= $(MLX) -lXext -lX11 -lm -lz
+MLX			= mlx_linux/libmlx.a
+X11			= /usr
+# On macOS the windows of X11 come with XQuartz.
+ifeq ($(shell uname), Darwin)
+X11			= /opt/X11
+endif
+LIBRARIES	= $(MLX) -L$(X11)/lib -lXext -lX11 -lm
 BUILD		= build
 SOURCES		= main.c \
 			  game/draw.c \
@@ -43,14 +48,14 @@ $(BUILD)/%.o: %.c so_long.h libft/libft.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(MLX):
-	$(MAKE) -C mlx_linux CC="$(CC)"
+	$(MAKE) -C mlx_linux -f Makefile.mk CC="$(CC) -w" INC=$(X11)/include
 
 test: $(NAME)
 	bash test/test_maps.sh
 
 clean:
 	rm -rf $(BUILD)
-	-$(MAKE) -C mlx_linux clean
+	rm -rf mlx_linux/obj mlx_linux/libmlx*.a
 
 fclean: clean
 	rm -f $(NAME)

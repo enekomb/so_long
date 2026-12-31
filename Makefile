@@ -11,7 +11,8 @@
 # **************************************************************************** #
 
 NAME		= so_long
-CC			= cc
+# The headers of MiniLibX are older than C23, which new compilers use when nothing is said.
+CC			= cc -std=gnu17
 CFLAGS		= -Wall -Wextra -Werror
 MLX			= mlx_linux/libmlx_Linux.a
 LIBRARIES	= $(MLX) -lXext -lX11 -lm -lz
@@ -42,7 +43,7 @@ $(BUILD)/%.o: %.c so_long.h libft/libft.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(MLX):
-	$(MAKE) -C mlx_linux
+	$(MAKE) -C mlx_linux CC="$(CC)"
 
 test: $(NAME)
 	bash test/test_maps.sh

@@ -1,8 +1,7 @@
-﻿*.o
-*.a
-*.out
-push_swap
-server
-client
 so_long
-cub3d
+build/
+*.o
+*.a
+.DS_Store
+mlx_linux/Makefile.gen
+mlx_linux/test/mlx-test

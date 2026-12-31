@@ -1,86 +1,60 @@
 # **************************************************************************** #
 #                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: emunoz < emunoz@student.42urduliz.com >    +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2023/02/09 12:11:31 by emunoz            #+#    #+#              #
-#    Updated: 2025/05/14 16:18:37 by emunoz           ###   ########.fr        #
+#                                                          :::      ::::::::   #
+#   Makefile                                             :+:      :+:    :+:   #
+#                                                      +:+ +:+         +:+     #
+#   By: emunoz <emunoz@student.42.fr>                +#+  +:+       +#+        #
+#                                                  +#+#+#+#+#+   +#+           #
+#   Created: 2024/02/21 12:00:00 by emunoz              #+#    #+#             #
+#   Updated: 2026/12/30 15:00:00 by emunoz             ###   ########.fr       #
 #                                                                              #
 # **************************************************************************** #
 
-NAME  	=  so_long
+NAME		= so_long
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+MLX			= mlx_linux/libmlx_Linux.a
+LIBRARIES	= $(MLX) -lXext -lX11 -lm -lz
+BUILD		= build
+SOURCES		= main.c \
+			  game/draw.c \
+			  game/enemies.c \
+			  game/player.c \
+			  game/window.c \
+			  libft/memory.c \
+			  libft/output.c \
+			  libft/read_file.c \
+			  libft/strings.c \
+			  map/check_content.c \
+			  map/check_paths.c \
+			  map/check_shape.c \
+			  map/load_map.c \
+			  map/rows.c
+OBJECTS		= $(SOURCES:%.c=$(BUILD)/%.o)
 
-CC 	  	=  cc
-CFLAGS 	= -Wall -Wextra -Werror
+all: $(NAME)
 
-GAME  	=  so_long.c  					\
-		   game/ft_game_utils.c 		\
-		   game/ft_get_images.c 		\
-		   game/ft_movements.c 			\
-		   game/ft_print_game.c			\
-		   game/ft_start_game.c			\
-		   game/ft_end_game.c			\
-		   enemy/ft_enemy_pos.c			\
-		   enemy/ft_move_enemy.c		\
+$(NAME): $(OBJECTS) $(MLX)
+	$(CC) $(CFLAGS) $(OBJECTS) $(LIBRARIES) -o $@
 
-ERRORS 	= errors/ft_check_ber.c 		\
-		  errors/ft_check_content.c 	\
-		  errors/ft_check_errors.c 		\
-		  errors/ft_check_exit.c		\
-		  errors/ft_check_rectangle.c	\
-		  errors/ft_check_walls.c		\
-		  errors/ft_check_fits.c		\
+$(BUILD)/%.o: %.c so_long.h libft/libft.h
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-UTILS  	= utils/ft_itoa.c 				\
-		  utils/ft_read.c 				\
-		  utils/ft_split.c 				\
-		  utils/ft_strchr.c				\
-		  utils/ft_strdup.c				\
-		  utils/ft_strjoin.c			\
-		  utils/ft_strlen.c				\
-		  utils/ft_substr.c				\
+$(MLX):
+	$(MAKE) -C mlx_linux
 
-RM		= rm -rf
-
-Y = "\033[33m"
-R = "\033[31m"
-G = "\033[32m"
-B = "\033[34m"
-X = "\033[0m"
-UP = "\033[A"
-CUT = "\033[K"
-
-OBJS	= $(GAME:.c=.o) $(ERRORS:.c=.o) $(UTILS:.c=.o)
-
-all:		$(NAME)
-
-%.o: %.c
-		@$(CC) $(CFLAGS) -c -o $@ $<
-		@printf $(UP)$(CUT)
-		@echo $(Y)Compiling [$<]...$(X)
-
-$(NAME): $(OBJS)
-				@printf $(UP)$(CUT)		
-				@echo $(Y)Compiling [$(NAME)]...$(X)
-				@echo $(G)Finished [$(NAME)]$(X)
-				@make -C mlx_linux
-				@$(CC) $(OBJS) -Lmlx_linux -lmlx_Linux -L/usr/lib -Imlx_linux -lXext -lX11 -lm -lz -o $(NAME)
-
+test: $(NAME)
+	bash test/test_maps.sh
 
 clean:
-	@-make -C mlx_linux clean 2>/dev/null
-	@$(RM) $(OBJS)
-	@echo $(R)Removed [$(OBJS)]$(X)
+	rm -rf $(BUILD)
+	-$(MAKE) -C mlx_linux clean
 
-fclean:
-	@-make -C mlx_linux clean 2>/dev/null
-	@$(RM) $(OBJS)
-	@$(RM) $(NAME)
-	@echo $(R)Removed [$(OBJS)]$(X)
-	@echo $(R)Removed [$(NAME)]$(X)
+fclean: clean
+	rm -f $(NAME)
 
-re:			fclean all
+re: fclean
+	$(MAKE) all
 
-.PHONY:		all clean fclean re
+.PHONY: all test clean fclean re

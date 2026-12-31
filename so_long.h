@@ -3,116 +3,108 @@
 /*                                                        :::      ::::::::   */
 /*   so_long.h                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: emunoz < emunoz@student.42urduliz.com >    +#+  +:+       +#+        */
+/*   By: emunoz <emunoz@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2023/02/10 12:14:57 by emunoz            #+#    #+#             */
-/*   Updated: 2025/05/14 16:14:44 by emunoz           ###   ########.fr       */
+/*   Created: 2024/02/21 12:00:00 by emunoz            #+#    #+#             */
+/*   Updated: 2026/12/30 15:00:00 by emunoz           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef SO_LONG_H
 # define SO_LONG_H
 
-# ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 42
-# endif
+# include "libft/libft.h"
+# include <stdbool.h>
 
-# include <fcntl.h>
-# include <unistd.h>
-# include <stdlib.h>
-# include <stdio.h>
+# define SQUARE_SIZE 32
 
-# include "mlx_linux/mlx.h"
+/* Characters of the map. */
+# define FLOOR '0'
+# define WALL '1'
+# define COLLECTIBLE 'C'
+# define ENEMY 'X'
+# define EXIT 'E'
+# define PLAYER 'P'
 
+typedef enum e_image
+{
+	IMAGE_FLOOR,
+	IMAGE_WALL,
+	IMAGE_COLLECTIBLE,
+	IMAGE_ENEMY,
+	IMAGE_ENEMY_EDIBLE,
+	IMAGE_EXIT_CLOSED,
+	IMAGE_EXIT_OPEN,
+	IMAGE_PLAYER_START,
+	IMAGE_PLAYER_UP,
+	IMAGE_PLAYER_DOWN,
+	IMAGE_PLAYER_LEFT,
+	IMAGE_PLAYER_RIGHT,
+	IMAGE_VICTORY,
+	IMAGE_DEFEAT,
+	IMAGE_COUNT
+}	t_image;
+
+typedef struct s_position
+{
+	int	row;
+	int	column;
+}	t_position;
+
+typedef struct s_map
+{
+	char		**rows;
+	int			row_count;
+	int			column_count;
+	int			collectible_count;
+	int			enemy_count;
+	int			exit_count;
+	int			player_count;
+	t_position	player;
+}	t_map;
+
+/* column_step is 1 when it walks to the right and -1 to the left. */
 typedef struct s_enemy
 {
-	int	x;
-	int	y;
+	t_position	position;
+	int			column_step;
 }	t_enemy;
-
-typedef struct s_imgs
-{
-	void	*mlx;
-	void	*window;
-	void	*b;
-	void	*p;
-	void	*c;
-	void	*e;
-	void	*w;
-	void	*x;
-	void	*win;
-	void	*over;
-}	t_imgs;
 
 typedef struct s_game
 {
-	char	*file;
-	int		fd;
-	char	*buff;
-	char	**map;
-	char	**map2;
-	int		colums;
-	int		rows;
-	int		player;
-	int		beginx;
-	int		beginy;
-	int		exit;
-	int		collect;
-	int		enemy;
-	int		move;
-	int		*flag;
-	t_imgs	imgs;
-	t_enemy	*enemys;
+	t_map	map;
+	t_enemy	*enemies;
+	t_image	player_image;
+	int		move_count;
+	bool	has_started;
+	bool	is_over;
+	void	*mlx;
+	void	*window;
+	void	*images[IMAGE_COUNT];
 }	t_game;
 
-// errors
-int		ft_check_errors(t_game *game);
-int		ft_check_ber(t_game *game);;
-int		ft_check_rectangle(t_game *game);
-int		ft_check_fits(t_game *game);
-int		ft_check_walls(t_game *game);
-int		ft_check_content(t_game *game);
-int		ft_check_exit(t_game *game);
+/* These functions return what is wrong with the map, or NULL. */
+const char	*load_map(const char *path, t_map *map);
+const char	*split_rows(const char *text, t_map *map);
+const char	*check_shape(const t_map *map);
+const char	*check_content(t_map *map);
+const char	*check_paths(const t_map *map);
 
-// utils
-char	**ft_split(char const *s, char c, t_game *game);
-char	*ft_read(int fd, char *buff, char *tmp);
-char	*ft_strjoin(char const *s1, char const *s2);
-char	*ft_substr(char const *s, unsigned int start, size_t len);
-char	*ft_strdup(const char *s);
-char	*ft_strchr(const char *s, int c);
-size_t	ft_strlen(const char *str);
-char	*ft_itoa(int n);
+char		**copy_rows(const t_map *map);
+void		free_rows(char **rows);
 
-// game utils
-void	ft_putstr_mlx(t_game *game);
-int		ft_end_game(t_game *game);
-int		ft_game_over(t_game *game);
-int		ft_game_win(t_game *game);
-void	ft_change_imgs(t_game *game);
-void	ft_free2(char **tab, t_game *game);
-void	ft_flag_maker(t_game *game);
+bool		open_window(t_game *game);
+void		draw_board(const t_game *game);
+void		draw_move_count(const t_game *game);
+void		draw_ending(const t_game *game, t_image result);
 
-// print
-void	ft_start_game(t_game *game);
-void	ft_print_game(t_game *game);
-void	ft_get_images(t_game *game);
+bool		place_enemies(t_game *game);
+void		remove_enemy(t_game *game, t_position position);
+int			update_enemies(t_game *game);
 
-// hooks
-int		ft_key_hook(int keycode, t_game *game);
-int		ft_screen(int keycode, t_game *game);
-int		ft_loops(t_game *game);
-
-// movements
-int		ft_move_up(t_game *game);
-int		ft_move_down(t_game *game);
-int		ft_move_right(t_game *game);
-int		ft_move_left(t_game *game);
-void	ft_enemy_pos(t_game *game, t_enemy *enemy);
-
-// core
-int		so_long(t_game *game);
-char	*ft_get_map(t_game *game);
-void	ft_mlx_xpm_file_to_img(void	**ptr, char *dir, t_game *game);
+int			handle_key(int key, t_game *game);
+void		end_game(t_game *game, t_image result);
+int			close_game(t_game *game);
+void		free_game(t_game *game);
 
 #endif

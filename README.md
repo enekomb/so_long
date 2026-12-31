@@ -1,75 +1,84 @@
-# so_long — 2D Game in C
+# so_long
 
-> 42 Urduliz — Common Core project
+**My first game in C. A distant cousin of Pac-Man.**
 
-A 2D top-down game built with MiniLibX. Collect all items, avoid enemies, and reach the exit.
+42 Urduliz · April 2023 · Solo · C, MiniLibX
 
----
+![The game: a maze with walls, a yellow player and three blue enemies](.github/cover.webp)
 
-## Features
+## The brief
 
-- 2D tile-based rendering with XPM sprites
-- Player movement: `W` `A` `S` `D`
-- Collectibles, enemies with basic AI, and exit tile
-- Move counter displayed in terminal
-- Full map validation (rectangular, walled, reachable path)
-- Custom `.ber` map format
+A two-dimensional game in C, with a library that only knows how to open a window and paint on it. The map is read from a text file,
+and if it is wrong the program has to say so, not break.
 
-## Build & Run
+```
+111111111
+1P0C0X0E1     P player · C item · X enemy
+111111111     E exit · 1 wall · 0 floor
+```
+
+## Can this map be won?
+
+The nicest part cannot be seen while playing. Before opening the window, the program checks that the map *has a solution*. It copies
+the map and floods it from the player, as if pouring water: if an item is still dry at the end, the map cannot be won and it is
+rejected.
+
+## The twist
+
+The brief only asks for enemies as an extra. I added them and turned them around: once you have picked everything up, the exit
+opens, they get scared and you can eat them.
+
+## What I have fixed since
+
+Enemies moved as fast as the computer, which is impossible on a modern one, and the game could not be closed with Escape at the end.
+Both are fixed, along with several memory leaks.
+
+## Try it
+
+Move with the arrows or with `W` `A` `S` `D`. `Esc` closes the game.
+
+### Windows and macOS, in the browser
+
+The game opens a Linux window. With [Docker](https://docs.docker.com/get-started/get-docker/) there is no need to install anything
+else: it compiles the same code and shows that window in the browser.
 
 ```bash
+git clone https://github.com/enekomb/so_long.git
+cd so_long
+docker compose up
+```
+
+Then open <http://localhost:8080>. To choose another map, change `maps/small.ber` in `compose.yaml`.
+
+### Linux, or Windows 11 with WSL
+
+```bash
+sudo apt install build-essential git libx11-dev libxext-dev libbsd-dev zlib1g-dev
+git clone https://github.com/enekomb/so_long.git
+cd so_long
 make
-./so_long maps/map.ber
+./so_long maps/small.ber
 ```
 
-## Map Format
+You can write your own map and play it. `make test` checks that every kind of wrong map is refused with its reason.
+
+## The code
 
 ```
-1111111111
-1000010001
-1011101C01
-100000E001
-1C00100001
-1111111111
+main.c       Loads the map, opens the window and starts the loop
+so_long.h    Types and functions shared by all the files
+map/         Reads the file and checks its shape, its content and the way out
+game/        Player, enemies, drawing and window
+libft/       Strings, memory and files: 42 does not allow the standard ones
+maps/        From tiny to very large
+textures/    Pictures of 32 × 32
+test/        Wrong maps that the program has to refuse
+docker/      Shows the window of the game in the browser
+mlx_linux/   MiniLibX, the graphics library of 42
 ```
-
-`1` = wall · `0` = empty · `C` = collectible · `E` = exit · `P` = player · `M` = enemy
-
-## Project Structure
-
-```
-so_long/
-├── so_long.c       # Entry point
-├── so_long.h       # Shared header
-├── game/           # Game loop, movement, rendering
-├── enemy/          # Enemy movement logic
-├── errors/         # Map validation
-├── utils/          # libft utilities
-├── imgs/           # XPM sprites
-├── maps/           # Test maps
-└── mlx_linux/      # MiniLibX graphics library
-```
-
-## Skills
-
-`C` `2D Graphics` `Game Development` `MiniLibX` `Map Parsing` `Memory Management`
 
 ---
 
-## Academic Integrity
+After handing it in I have gone over it with the help of AI (Claude Code). If you are at 42, read it to understand it, but write your own: that is what the project is for.
 
-This repository is shared for **educational and portfolio purposes only**.
-
-**For 42 students:**
-- Do not copy this code for your own project submissions
-- Use it as a reference to understand concepts and approaches
-- Write your own original solution — that is the only way to actually learn
-
-*42's core values are learning through practice, peer collaboration, and genuine problem-solving.*
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE) for details.
-Copyright (c) 2026 Eneko Muñoz Bordona
+[MIT](LICENSE) · Eneko Muñoz Bordona
